@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1 Ano com Você ❤️</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #ff6a88, #ff99ac);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            padding: 40px;
+            z-index: 10;
+        }
+
+        button {
+            margin-top: 30px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            background: white;
+            color: #ff4d6d;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            /* Animação suave no botão */
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            /* Botão cresce um pouco quando passa o mouse */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Classe que fará o texto aparecer suavemente */
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        img,
+        video {
+            margin-top: 20px;
+            border-radius: 15px;
+            max-width: 250px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            /* Oculto por padrão */
+            display: none;
+        }
+
+        img.show,
+        video.show {
+            display: inline-block;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .heart {
+            position: fixed;
+            bottom: -50px;
+            animation: subir 5s linear forwards;
+            /* Forwards faz a opacidade fixar no final */
+            z-index: 1;
+        }
+
+        /* Animação do coração agora desvanece no topo em vez de só sumir */
+        @keyframes subir {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-110vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Animação de fade-in para texto e foto */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- 🎵 Música. Retirado "autoplay" para evitar bloqueios do navegador. O JavaScript lida com isso. -->
+    <audio id="musica" loop>
+        <source src="08- TOTALMENTE SEU.mp3">
+    </audio>
+
+    <div class="container">
+
+        <h1>Tenho algo para te contar ❤️</h1>
+
+        <p id="texto">
+            Clique no botão abaixo...
+        </p>
+
+        <!-- Elementos para mostrar as imagens e vídeos no slide -->
+        <img id="foto" src="" alt="Lembrança especial nossa">
+        <!-- Vídeo "mutado" e com playsinline permite reprodução automática em celulares sem bloqueios -->
+        <video id="videoElement" src="" loop muted playsinline></video>
+
+        <br>
+
+        <button id="btn" onclick="proximo()">Continuar</button>
+
+    </div>
+
+    <script>
+
+        // Associamos cada frase com uma foto ou vídeo específico!
+        const conteudos = [
+            { texto: "Há exatamente 365 dias algo incrível aconteceu...", media: null }, // 1
+            { texto: "Eu conheci uma pessoa especial.", media: null }, // 2
+            { texto: "Uma pessoa que mudou meus dias.", media: { tipo: "img", src: "WhatsApp Image 2026-03-15 at 3.10.32 PM.jpeg" } }, // 3 - Foto 1
+            { texto: "Seu sorriso virou minha felicidade.", media: { tipo: "img", src: "WhatsApp Image 2026-03-15 at 3.10.32 PM.jpeg" } }, // 4 - Mantém Foto 1
+            { texto: "Seu abraço virou meu lugar favorito.", media: { tipo: "video", src: "WhatsApp Video 2026-03-15 at 3.10.34 PM.mp4" } }, // 5 - Vídeo 1
+            { texto: "E hoje completamos 1 ano juntos.", media: { tipo: "video", src: "WhatsApp Video 2026-03-15 at 3.10.34 PM.mp4" } }, // 6 - Mantém Vídeo 1
+            { texto: "Um ano de amor, risadas e momentos incríveis.", media: { tipo: "img", src: "WhatsApp Image 2026-03-15 at 3.10.33 PM.jpeg" } }, // 7 - Foto 2
+            { texto: "E eu só tenho uma coisa para dizer...", media: { tipo: "img", src: "WhatsApp Image 2026-03-15 at 3.10.33 PM.jpeg" } }, // 8 - Mantém Foto 2
+            { texto: "❤️ Feliz 1 ano de namoro ❤️", media: { tipo: "video", src: "WhatsApp Video 2026-03-15 at 3.10.36 PM.mp4" } }, // 9 - Vídeo 2
+            { texto: "Esse foi só nosso primeiro ano… ainda temos uma vida inteira para viver juntos.", media: { tipo: "video", src: "WhatsApp Video 2026-03-15 at 3.10.36 PM.mp4" } } // 10 - Mantém Vídeo 2
+        ]
+
+        let passo = 0
+        let midiaAtualSrc = ""
+        let audioIniciado = false
+
+        function proximo() {
+            // Toca a música a partir do primeiro clique (resolve política de bloqueio dos navegadores)
+            if (!audioIniciado) {
+                document.getElementById("musica").play();
+                audioIniciado = true;
+            }
+
+            if (passo < conteudos.length) {
+                const textoEl = document.getElementById("texto")
+                const fotoEl = document.getElementById("foto")
+                const videoEl = document.getElementById("videoElement")
+
+                // Força o reset da animação do texto
+                textoEl.classList.remove("fade-in");
+                void textoEl.offsetWidth; // "magia" para fazer a animação do navegador dar reset
+                textoEl.classList.add("fade-in");
+
+                const conteudo = conteudos[passo]
+
+                // Troca o texto
+                textoEl.innerHTML = conteudo.texto
+
+                // Lógica para trocar a mídia dinamicamente conforme a frase
+                if (conteudo.media) {
+                    if (conteudo.media.src !== midiaAtualSrc) {
+                        midiaAtualSrc = conteudo.media.src;
+
+                        // Esconde ambas as tags e pausa o vídeo caso fosse um diferente
+                        fotoEl.classList.remove("show");
+                        videoEl.classList.remove("show");
+                        videoEl.pause();
+
+                        // Mostra a mídia correta e dá play no vídeo
+                        if (conteudo.media.tipo === "img") {
+                            fotoEl.src = conteudo.media.src;
+                            void fotoEl.offsetWidth; // magia para reativar animação do display
+                            fotoEl.classList.add("show");
+                        } else if (conteudo.media.tipo === "video") {
+                            videoEl.src = conteudo.media.src;
+                            void videoEl.offsetWidth;
+                            videoEl.classList.add("show");
+                            videoEl.play();
+                        }
+                    }
+                } else {
+                    // Nas primeiras cenas que não possuem mídia definida
+                    fotoEl.classList.remove("show");
+                    videoEl.classList.remove("show");
+                    videoEl.pause();
+                    midiaAtualSrc = "";
+                }
+
+                passo++
+
+                // Se chegou na última mensagem, mudamos a ação do botão
+                if (passo === conteudos.length) {
+                    const btn = document.getElementById("btn")
+                    btn.innerHTML = "Te amo! ❤️"
+                    btn.onclick = chuvaDeCoracoes // Muda a ação ao terminar
+                }
+            }
+
+            criarCoracoes()
+        }
+
+        function criarCoracoes() {
+            const heart = document.createElement("div")
+            heart.classList.add("heart")
+            heart.innerHTML = "❤️"
+
+            // Randomiza posição horizontal
+            heart.style.left = Math.random() * 100 + "vw"
+
+            // Randomiza o tamanho dos corações para ficar mais charmoso
+            const tamanhoScale = (Math.random() * 1.5) + 0.5; // Escala de 0.5 a 2
+            heart.style.fontSize = (20 * tamanhoScale) + "px";
+
+            document.body.appendChild(heart)
+
+            // Remove o coração da tela de forma segura usando o fim da animação
+            heart.addEventListener("animationend", () => {
+                heart.remove()
+            })
+        }
+
+        // Nova funcionalidade que é ligada no botão ao final das mensagens
+        function chuvaDeCoracoes() {
+            for (let i = 0; i < 7; i++) {
+                setTimeout(criarCoracoes, i * 150)
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
